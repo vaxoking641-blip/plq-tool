@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Video Ads Pipeline Generator v2 — Gemini</title>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500;700&family=Product+Sans:wght@400;700&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   THEME VARIABLES
+   ============================================================ */
+[data-theme="light"] {
+  --bg: #FFFFFF;
+  --bg-card: #F8F9FA;
+  --bg-input: #FFFFFF;
+  --bg-hover: #F1F3F4;
+  --bg-sidebar: #F8F9FA;
+  --text: #202124;
+  --text-secondary: #5F6368;
+  --text-muted: #9AA0A6;
+  --border: #DADCE0;
+  --border-focus: #D93025;
+  --accent: #D93025;
+  --accent-hover: #B31412;
+  --accent-light: #FCE8E6;
+  --black-btn: #202124;
+  --black-btn-hover: #3C4043;
+  --white-btn: #FFFFFF;
+  --white-btn-border: #DADCE0;
+  --chip-bg: #F1F3F4;
+  --chip-active-bg: #D93025;
+  --chip-active-text: #FFFFFF;
+  --output-bg: #FFFFFF;
+  --output-msg: #F8F9FA;
+  --code-bg: #F1F3F4;
+  --shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.08);
+  --shadow-lg: 0 4px 12px rgba(0,0,0,0.15);
+  --success: #1E8E3E;
+  --success-bg: #E6F4EA;
+  --warning: #F9AB00;
+  --error: #D93025;
+  --table-header: #202124;
+  --table-header-text: #FFFFFF;
+  --table-stripe: #F8F9FA;
+  --table-border: #E8EAED;
+}
+
+[data-theme="dark"] {
+  --bg: #1A1A1A;
+  --bg-card: #242424;
+  --bg-input: #2D2D2D;
+  --bg-hover: #333333;
+  --bg-sidebar: #202020;
+  --text: #E8EAED;
+  --text-secondary: #9AA0A6;
+  --text-muted: #6B7280;
+  --border: #3C4043;
+  --border-focus: #EA4335;
+  --accent: #EA4335;
+  --accent-hover: #D93025;
+  --accent-light: #3C2020;
+  --black-btn: #E8EAED;
+  --black-btn-hover: #FFFFFF;
+  --white-btn: #2D2D2D;
+  --white-btn-border: #3C4043;
+  --chip-bg: #2D2D2D;
+  --chip-active-bg: #EA4335;
+  --chip-active-text: #FFFFFF;
+  --output-bg: #1A1A1A;
+  --output-msg: #242424;
+  --code-bg: #2D2D2D;
+  --shadow: 0 1px 3px rgba(0,0,0,0.4);
+  --shadow-lg: 0 4px 12px rgba(0,0,0,0.5);
+  --success: #34A853;
+  --success-bg: #1A3A1A;
+  --warning: #FBBC04;
+  --error: #EA4335;
+  --table-header: #2D2D2D;
+  --table-header-text: #E8EAED;
+  --table-stripe: #2A2A2A;
+  --table-border: #3C4043;
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Roboto', 'Google Sans Text', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  transition: background 0.3s, color 0.3s;
+}
+
+h1, h2, h3, .section-title { font-family: 'Roboto', 'Google Sans', sans-serif; }
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.app {
+  display: grid;
+  grid-template-columns: 440px 1fr;
+  height: 100vh;
+  overflow: hidden;
+}
+
+@media (max-width: 960px) {
+  .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .sidebar { max-height: 50vh; }
+}
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+.sidebar {
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--black-btn);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sidebar-header h1 {
+  font-size: 15px;
+  font-weight: 700;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sidebar-header h1 .logo-dot {
+  width: 8px;
+  height: 8px;
+  background: #EA4335;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.header-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255,255,255,0.1);
+  color: #FFFFFF;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: background 0.2s;
+}
+
+.icon-btn:hover { background: rgba(255,255,255,0.2); }
+
+.form-body { padding: 16px 20px; flex: 1; }
+
+/* Sections */
+.section { margin-bottom: 18px; }
+
+.section-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  margin-bottom: 10px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid var(--accent);
+  display: inline-block;
+}
+
+/* Fields */
+.field { margin-bottom: 10px; }
+
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+input[type="text"], input[type="password"], textarea, select {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: 'Roboto', sans-serif;
+  font-size: 13px;
+  padding: 10px 12px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 2px var(--accent-light);
+}
+
+textarea { resize: vertical; min-height: 60px; }
+
+/* Chips */
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.chip {
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--chip-bg);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  user-select: none;
+  font-family: 'Roboto', sans-serif;
+}
+
+.chip:hover { border-color: var(--accent); color: var(--text); }
+
+.chip.active {
+  background: var(--chip-active-bg);
+  color: var(--chip-active-text);
+  border-color: var(--chip-active-bg);
+  font-weight: 700;
+}
+
+/* Upload */
+.upload-zone {
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--bg-input);
+}
+
+.upload-zone:hover { border-color: var(--accent); }
+.upload-zone.has-file { border-color: var(--success); border-style: solid; }
+.upload-icon { font-size: 20px; margin-bottom: 4px; }
+.upload-text { font-size: 11px; color: var(--text-muted); }
+
+.preview-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.preview-thumb {
+  width: 50px; height: 50px; border-radius: 8px;
+  object-fit: cover; border: 1px solid var(--border);
+}
+
+/* API Key collapsible */
+.api-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 6px 0;
+  margin-bottom: 8px;
+}
+
+.api-toggle:hover { color: var(--text-secondary); }
+.api-toggle .arrow { transition: transform 0.2s; font-size: 10px; }
+.api-toggle .arrow.open { transform: rotate(90deg); }
+
+.api-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s;
+}
+.api-content.open { max-height: 100px; }
+
+.api-status {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+.api-status.set { background: var(--success-bg); color: var(--success); }
+.api-status.unset { background: var(--accent-light); color: var(--accent); }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-family: 'Roboto', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s;
+  width: 100%;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+.btn-primary:hover { background: var(--accent-hover); box-shadow: var(--shadow-lg); }
+
+.btn-dark {
+  background: var(--black-btn);
+  color: var(--bg);
+}
+.btn-dark:hover { background: var(--black-btn-hover); }
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+.btn-outline:hover { background: var(--bg-hover); }
+
+.btn-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.btn-row { display: flex; gap: 6px; }
+.btn-row .btn { flex: 1; }
+
+.step-num {
+  background: rgba(255,255,255,0.2);
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  font-size: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700;
+}
+
+/* ============================================================
+   OUTPUT PANEL
+   ============================================================ */
+.output-panel {
+  display: flex;
+  flex-direction: column;
+  background: var(--output-bg);
+}
+
+.output-header {
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.output-header h2 { font-size: 14px; font-weight: 600; }
+
+.output-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px;
+}
+
+/* Messages */
+.msg { margin-bottom: 16px; animation: fadeUp 0.3s ease; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.msg-sys {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.msg-prompt-wrap {
+  background: var(--code-bg);
+  border-radius: 10px;
+  padding: 14px;
+  position: relative;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.msg-prompt-text {
+  font-family: 'Roboto Mono', monospace;
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.6;
+}
+
+.msg-output-wrap {
+  background: var(--output-msg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  overflow-x: auto;
+}
+
+.msg-output-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin: 8px 0;
+}
+
+.msg-output-wrap table th {
+  background: var(--table-header);
+  color: var(--table-header-text);
+  padding: 8px 12px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 11px;
+}
+
+.msg-output-wrap table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--table-border);
+  font-size: 12px;
+  vertical-align: top;
+}
+
+.msg-output-wrap table tr:nth-child(even) td {
+  background: var(--table-stripe);
+}
+
+.msg-output-text {
+  font-size: 13px;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.7;
+}
+
+.msg-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.msg-label.lbl-prompt { color: var(--text-muted); }
+.msg-label.lbl-output { color: var(--success); }
+.msg-label.lbl-error { color: var(--error); }
+
+.copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 10px;
+  font-size: 10px;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-family: 'Roboto', sans-serif;
+  transition: all 0.15s;
+}
+.copy-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* Loading */
+.loading { display: flex; align-items: center; gap: 10px; padding: 14px; color: var(--text-secondary); font-size: 13px; }
+.dots { display: flex; gap: 4px; }
+.dots span { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: bounce 1.4s infinite; }
+.dots span:nth-child(2) { animation-delay: 0.2s; }
+.dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-8px)} }
+
+/* Status Bar */
+.status-bar {
+  background: var(--bg-card);
+  border-top: 1px solid var(--border);
+  padding: 6px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.status-indicator {
+  width: 6px; height: 6px; border-radius: 50%;
+  display: inline-block; margin-right: 6px;
+}
+.status-indicator.ok { background: var(--success); }
+.status-indicator.busy { background: var(--warning); animation: pulse 1s infinite; }
+.status-indicator.err { background: var(--error); }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* Empty */
+.empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 100%; color: var(--text-muted); text-align: center; padding: 40px;
+}
+.empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.3; }
+.empty h3 { font-size: 15px; color: var(--text-secondary); margin-bottom: 6px; }
+.empty p { font-size: 12px; max-width: 280px; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h1><span class="logo-dot"></span> Pipeline Generator</h1>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="resetAll()" title="Reset tất cả">&#8634;</button>
+        <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Đổi sáng/tối" style="width:auto;border-radius:16px;padding:0 12px;font-size:11px;font-weight:600;letter-spacing:0.5px;">Light</button>
+      </div>
+    </div>
+
+    <div class="form-body">
+
+      <!-- API KEY (Hidden) -->
+      <div class="api-toggle" onclick="toggleApi()">
+        <span class="arrow" id="apiArrow">▶</span>
+        API Key
+        <span class="api-status" id="apiStatus">Chưa nhập</span>
+      </div>
+      <div class="api-content" id="apiContent">
+        <input type="password" id="apiKey" placeholder="AIzaSy..." oninput="updateApiStatus()" />
+        <div style="font-size:10px; color:var(--text-muted); margin-top:3px;">Google Gemini API Key. Luu local, khong gui ngoai Google.</div>
+      </div>
+
+      <!-- SẢN PHẨM -->
+      <div class="section">
+        <div class="section-title">Sản phẩm</div>
+        <div class="field">
+          <label>Tên / Mô tả</label>
+          <input type="text" id="productName" placeholder="VD: T-shirt kỷ niệm 250 năm nước Mỹ" />
+        </div>
+        <div class="field">
+          <label>Ảnh sản phẩm</label>
+          <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+            <div class="upload-icon">&#128247;</div>
+            <div class="upload-text">Kéo thả hoặc click để tải ảnh</div>
+          </div>
+          <input type="file" id="fileInput" accept="image/*" multiple style="display:none" onchange="handleUpload(this)" />
+          <div class="preview-row" id="previewRow"></div>
+        </div>
+        <div class="field">
+          <label>Mặt áo có design</label>
+          <div class="chip-group" data-group="sides" data-mode="single">
+            <div class="chip" onclick="selectSingle(this)">Chỉ trước</div>
+            <div class="chip" onclick="selectSingle(this)">Chỉ sau</div>
+            <div class="chip active" onclick="selectSingle(this)">Cả hai</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ĐỐI TƯỢNG -->
+      <div class="section">
+        <div class="section-title">Đối tượng</div>
+        <div class="field">
+          <label>Giới tính</label>
+          <div class="chip-group" data-group="gender" data-mode="single">
+            <div class="chip active" onclick="selectSingle(this)">Nam</div>
+            <div class="chip" onclick="selectSingle(this)">Nữ</div>
+            <div class="chip" onclick="selectSingle(this)">Cả hai</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Quân chủng (chọn nhiều)</label>
+          <div class="chip-group" data-group="branch" data-mode="multi">
+            <div class="chip" onclick="selectMulti(this)">All Branch</div>
+            <div class="chip" onclick="selectMulti(this)">Army</div>
+            <div class="chip active" onclick="selectMulti(this)">Marines</div>
+            <div class="chip" onclick="selectMulti(this)">Navy</div>
+            <div class="chip" onclick="selectMulti(this)">Air Force</div>
+            <div class="chip" onclick="selectMulti(this)">Coast Guard</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VOICE CONFIG -->
+      <div class="section">
+        <div class="section-title">Cấu hình Voice</div>
+        <div class="field">
+          <label>Số lượng voice (chọn nhiều)</label>
+          <div class="chip-group" data-group="voiceCount" data-mode="multi">
+            <div class="chip" onclick="selectMulti(this)">1 voice</div>
+            <div class="chip" onclick="selectMulti(this)">2 voice</div>
+            <div class="chip active" onclick="selectMulti(this)">3 voice</div>
+            <div class="chip" onclick="selectMulti(this)">5 voice</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Thời lượng (chọn nhiều để A/B test)</label>
+          <div class="chip-group" data-group="duration" data-mode="multi">
+            <div class="chip active" onclick="selectMulti(this)">15 giây</div>
+            <div class="chip" onclick="selectMulti(this)">30 giây</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Góc tiếp cận (chọn nhiều)</label>
+          <div class="chip-group" data-group="angles" data-mode="multi" style="gap:5px;">
+            <div class="chip active" onclick="selectMulti(this)">Brotherhood</div>
+            <div class="chip active" onclick="selectMulti(this)">Pride &amp; Legacy</div>
+            <div class="chip active" onclick="selectMulti(this)">Direct Offer</div>
+            <div class="chip" onclick="selectMulti(this)">Storytelling</div>
+            <div class="chip" onclick="selectMulti(this)">Identity</div>
+            <div class="chip" onclick="selectMulti(this)">Homecoming</div>
+            <div class="chip" onclick="selectMulti(this)">Family Legacy</div>
+            <div class="chip" onclick="selectMulti(this)">Sacrifice &amp; Honor</div>
+            <div class="chip" onclick="selectMulti(this)">Social Proof</div>
+            <div class="chip" onclick="selectMulti(this)">Exclusive / Scarcity</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TEXT OVERLAY -->
+      <div class="section">
+        <div class="section-title">Text Overlay</div>
+        <div class="chip-group" data-group="overlay" data-mode="single">
+          <div class="chip active" onclick="selectSingle(this)">Bổ trợ + Điểm nhấn</div>
+          <div class="chip" onclick="selectSingle(this)">Sub lại voice</div>
+          <div class="chip" onclick="selectSingle(this)">Keyword only</div>
+        </div>
+      </div>
+
+      <!-- VĂN HÓA -->
+      <div class="section">
+        <div class="section-title">Lưu ý văn hóa</div>
+        <textarea id="culturalNotes" placeholder="VD: Marines không dùng 'former Marine'. 'Tun Tavern' viết 'Ton Tavern' cho AI voice..."></textarea>
+      </div>
+
+      <!-- BUTTONS -->
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="runFull()">&#9654; Chạy Full Pipeline (1→2→3)</button>
+        <div class="btn-row">
+          <button class="btn btn-dark" onclick="runStep(1)"><span class="step-num">1</span> Voice</button>
+          <button class="btn btn-dark" onclick="runStep(2)"><span class="step-num">2</span> Overlay</button>
+          <button class="btn btn-dark" onclick="runStep(3)"><span class="step-num">3</span> Mockup</button>
+        </div>
+        <button class="btn btn-outline" onclick="resetAll()">&#8634; Reset tất cả</button>
+      </div>
+
+      <div style="text-align:center; margin-top:10px; font-size:10px; color:var(--text-muted); font-family:'Roboto Mono',monospace;">v2.0.0</div>
+    </div>
+  </div>
+
+  <!-- OUTPUT -->
+  <div class="output-panel">
+    <div class="output-header">
+      <h2>Output</h2>
+    </div>
+    <div class="output-body" id="outputBody">
+      <div class="empty" id="emptyState">
+        <div class="empty-icon">&#127909;</div>
+        <h3>Sẵn sàng tạo creative</h3>
+        <p>Điền thông tin → Chọn tùy chọn → Bấm chạy pipeline</p>
+      </div>
+    </div>
+    <div class="status-bar">
+      <div><span class="status-indicator ok" id="statusDot"></span><span id="statusText">Sẵn sàng</span></div>
+      <div id="tokenInfo"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CONFIG
+   ============================================================ */
+const CFG = {
+  apiUrl: 'https://generativelanguage.googleapis.com/v1beta/models/',
+  model: 'gemini-3.1-pro-preview',
+  maxTokens: 8192,
+};
+
+const SYSTEM = `Bạn là chuyên gia performance marketing cho thị trường U.S. Veterans. Bạn hiểu sâu văn hóa quân đội Mỹ, tâm lý Veteran, và cách viết nội dung quảng cáo chân thực, tôn vinh.
+
+Quy tắc output:
+- Luôn có cả bản EN và VI
+- Voice script ghi rõ [HOOK] [BODY] [CTA] (hoặc [BUILD] [REVEAL] nếu 30s) + tổng số từ
+- Text overlay trình bày dạng bảng markdown: | Thời gian | Voice | Text Overlay | Vị trí |
+- Mockup ideas trình bày dạng bảng markdown cho mỗi idea: mô tả, mood, prompt Banana Pro, prompt Kling
+- Tách rõ từng voice bằng heading`;
+
+let state = { imgs: [], out: { voice:'', overlay:'', mockup:'' }, running: false };
+
+/* ============================================================
+   THEME
+   ============================================================ */
+function toggleTheme() {
+  const html = document.documentElement;
+  const curr = html.getAttribute('data-theme');
+  const next = curr === 'light' ? 'dark' : 'light';
+  html.setAttribute('data-theme', next);
+  document.getElementById('themeBtn').textContent = next === 'light' ? 'Light' : 'Dark';
+  localStorage.setItem('theme', next);
+}
+
+/* ============================================================
+   API KEY
+   ============================================================ */
+function toggleApi() {
+  const c = document.getElementById('apiContent');
+  const a = document.getElementById('apiArrow');
+  c.classList.toggle('open');
+  a.classList.toggle('open');
+}
+
+function updateApiStatus() {
+  const key = document.getElementById('apiKey').value.trim();
+  const s = document.getElementById('apiStatus');
+  if (key) {
+    s.textContent = 'Đã nhập'; s.className = 'api-status set';
+    localStorage.setItem('ak', key);
+  } else {
+    s.textContent = 'Chưa nhập'; s.className = 'api-status unset';
+  }
+}
+
+/* ============================================================
+   CHIPS
+   ============================================================ */
+function selectSingle(el) {
+  el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function selectMulti(el) {
+  if (el.textContent === 'All Branch') {
+    const p = el.parentElement;
+    const wasActive = el.classList.contains('active');
+    p.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    if (!wasActive) el.classList.add('active');
+  } else {
+    el.parentElement.querySelector('.chip:first-child')?.classList.remove('active');
+    el.classList.toggle('active');
+  }
+}
+
+function getVal(group) {
+  const el = document.querySelector(`[data-group="${group}"] .chip.active`);
+  return el ? el.textContent.replace(/^[^\w\s]+\s*/,'').trim() : '';
+}
+
+function getVals(group) {
+  return Array.from(document.querySelectorAll(`[data-group="${group}"] .chip.active`))
+    .map(c => c.textContent.replace(/^[^\w\s]+\s*/,'').trim());
+}
+
+/* ============================================================
+   UPLOAD
+   ============================================================ */
+function handleUpload(input) {
+  const files = Array.from(input.files);
+  const zone = document.getElementById('uploadZone');
+  const row = document.getElementById('previewRow');
+  state.imgs = []; row.innerHTML = '';
+  files.forEach(f => {
+    const r = new FileReader();
+    r.onload = e => {
+      state.imgs.push({ name: f.name, data: e.target.result });
+      const img = document.createElement('img');
+      img.src = e.target.result; img.className = 'preview-thumb';
+      row.appendChild(img);
+    };
+    r.readAsDataURL(f);
+  });
+  zone.classList.add('has-file');
+  zone.querySelector('.upload-text').textContent = `${files.length} ảnh đã tải`;
+}
+
+/* ============================================================
+   RESET
+   ============================================================ */
+function resetAll() {
+  document.getElementById('productName').value = '';
+  document.getElementById('culturalNotes').value = '';
+  document.getElementById('previewRow').innerHTML = '';
+  const zone = document.getElementById('uploadZone');
+  zone.classList.remove('has-file');
+  zone.querySelector('.upload-text').textContent = 'Kéo thả hoặc click để tải ảnh';
+  document.getElementById('fileInput').value = '';
+  state = { imgs: [], out: { voice:'', overlay:'', mockup:'' }, running: false };
+
+  // Reset chips to default
+  document.querySelectorAll('.chip-group').forEach(g => {
+    g.querySelectorAll('.chip').forEach((c,i) => {
+      c.classList.remove('active');
+    });
+  });
+  // Set defaults
+  setDefault('sides', 2); setDefault('gender', 0); setDefault('branch', 2);
+  setDefault('voiceCount', 2); setDefault('duration', 0);
+  setDefault('angles', [0,1,2]); setDefault('overlay', 0);
+
+  clearOutput();
+  setStatus('ok', 'Đã reset — sẵn sàng');
+}
+
+function setDefault(group, indices) {
+  const chips = document.querySelectorAll(`[data-group="${group}"] .chip`);
+  if (Array.isArray(indices)) {
+    indices.forEach(i => chips[i]?.classList.add('active'));
+  } else {
+    chips[indices]?.classList.add('active');
+  }
+}
+
+function clearOutput() {
+  const body = document.getElementById('outputBody');
+  body.innerHTML = `<div class="empty" id="emptyState"><div class="empty-icon">&#127909;</div><h3>Sẵn sàng tạo creative</h3><p>Điền thông tin → Chọn tùy chọn → Bấm chạy pipeline</p></div>`;
+}
+
+/* ============================================================
+   TEMPLATE BUILDERS
+   ============================================================ */
+function getData() {
+  const angles = getVals('angles');
+  const voiceCounts = getVals('voiceCount');
+  const count = voiceCounts.length ? Math.max(...voiceCounts.map(v => parseInt(v))) : 3;
+  return {
+    product: document.getElementById('productName').value,
+    sides: getVal('sides'),
+    gender: getVal('gender'),
+    branches: getVals('branch'),
+    durations: getVals('duration'),
+    voiceCount: count,
+    angles: angles.slice(0, count),
+    overlay: getVal('overlay'),
+    culture: document.getElementById('culturalNotes').value,
+  };
+}
+
+function durationText(arr) {
+  if (arr.length === 2) return '15s (~35-40 từ) VÀ 30s (~70-80 từ) — A/B test cả hai';
+  if (arr.includes('30 giây')) return '30s (~70-80 từ)';
+  return '15s (~35-40 từ)';
+}
+
+function structureText(arr) {
+  const has30 = arr.includes('30 giây');
+  const has15 = arr.includes('15 giây');
+  let s = '';
+  if (has15 || (!has30 && !has15)) {
+    s += `Cấu trúc 15s:\n- Hook (0-3s): Gọi đúng đối tượng.\n- Body (3-10s): Cảm xúc + offer free.\n- CTA (10-15s): Kêu gọi hành động.\n`;
+  }
+  if (has30) {
+    s += `\nCấu trúc 30s:\n- Hook (0-3s): Stop the scroll.\n- Build (3-10s): Bối cảnh, câu chuyện.\n- Reveal (10-20s): Sản phẩm + offer free.\n- CTA (20-30s): Hành động + urgency nhẹ.\n`;
+  }
+  return s;
+}
+
+function overlayDesc(style) {
+  if (style === 'Sub lại voice') return 'phụ đề rút gọn của voice — giữ ý chính, bỏ từ thừa';
+  if (style === 'Keyword only') return 'chỉ keyword/cụm từ quan trọng — tối đa 3-4 từ mỗi đoạn';
+  return 'bổ trợ + điểm nhấn — không lặp voice, tạo focus cho người xem';
+}
+
+function buildT1(d) {
+  const anglesStr = d.angles.map((a,i) => `${i+1}. Voice ${i+1} — ${a}`).join('\n');
+  return `[C - Context]:
+Sản phẩm: ${d.product}
+Quân chủng: ${d.branches.join(', ')}
+Offer: FREE
+Platform: Facebook Ads / TikTok
+Khách hàng: US Veterans, ${d.gender === 'Cả hai' ? 'nam và nữ' : d.gender.toLowerCase()}, 45-65 tuổi
+Design áo: ${d.sides}
+Thời lượng: ${durationText(d.durations)}
+
+Bối cảnh văn hóa:
+${d.culture || '(Không có ghi chú đặc biệt)'}
+
+[T - Task]:
+Viết ${d.voiceCount} voiceover scripts. ${structureText(d.durations)}
+${d.voiceCount} góc tiếp cận:
+${anglesStr}
+
+[C - Constraint]:
+- Tone chân thực, tôn vinh — Veteran nói với Veteran.
+- Không dùng: "limited time", "act now", "cheap."
+- "Free" nhắc tự nhiên. Không nhắc shipping.
+- ${d.voiceCount} voice phải khác biệt rõ ràng.
+${d.sides === 'Cả hai' ? '- Tạo cơ hội show cả mặt trước và mặt sau.' : ''}
+
+[O - Output Format]:
+Mỗi voice: Bản EN (ghi rõ từng đoạn + tổng từ) + Bản VI (dịch kiểm tra).
+Trình bày mỗi voice rõ ràng với heading.`;
+}
+
+function buildT2(d) {
+  return `[C - Context]:
+Voice scripts vừa tạo:
+
+${state.out.voice}
+
+Thời lượng: ${durationText(d.durations)}
+Đối tượng: US Veterans, ${d.gender === 'Cả hai' ? 'nam và nữ' : d.gender.toLowerCase()}, 45-65 tuổi
+Lưu ý: Đa số xem video tắt tiếng.
+
+[T - Task]:
+Tạo text overlay cho tất cả voices.
+
+[C - Constraint]:
+- Mỗi đoạn tối đa 5-7 từ.
+- Phong cách: ${overlayDesc(d.overlay)}.
+- CAPS cho từ quan trọng.
+- Tối đa 3 dòng cùng lúc. Không nhắc shipping.
+
+[O - Output Format]:
+Mỗi voice 1 bảng markdown:
+| Thời gian | Voice (tham chiếu) | Text Overlay | Vị trí & Màu |
+
+Kèm bản dịch VI cho cột Text Overlay.`;
+}
+
+function buildT3(d) {
+  const mockupN = d.durations.includes('30 giây') ? '6' : '3-5';
+  return `[C - Context]:
+Voice Scripts: ${state.out.voice}
+Text Overlay: ${state.out.overlay}
+Sản phẩm: ${d.product}
+Quân chủng: ${d.branches.join(', ')}
+Design: ${d.sides}
+Thời lượng: ${durationText(d.durations)}
+Mockup mỗi voice: ${mockupN}
+
+Workflow: Banana Pro (mockup tĩnh) → Kling (chuyển động)
+
+[T - Task]:
+Mockup ideas cho tất cả voices, mỗi voice ${mockupN} mockup.
+Mỗi idea: Prompt Banana Pro + Prompt Kling riêng.
+Ghi rõ "front design" hay "back design" cho từng mockup.
+
+[C - Constraint]:
+- Ảnh áo do người dùng cung cấp — không mô tả design.
+${d.sides === 'Cả hai' ? '- Phân bổ đều mặt trước/sau.' : ''}
+- Không bạo lực. Prompt < 100 từ mỗi cái.
+- Mockup kể câu chuyện liền mạch khi ghép CapCut.
+
+[O - Output Format]:
+Mỗi voice trình bày bảng markdown cho từng idea:
+| # | Mô tả (EN) | Mô tả (VI) | Mood & Tone | Prompt Banana Pro | Prompt Kling |`;
+}
+
+/* ============================================================
+   API CALL
+   ============================================================ */
+async function callAPI(prompt) {
+  const key = document.getElementById('apiKey').value.trim();
+  if (!key) throw new Error('Chua nhap API Key -- click vao "API Key" o dau form de nhap.');
+  const url = CFG.apiUrl + CFG.model + ':generateContent?key=' + key;
+  const body = {
+    system_instruction: {
+      parts: [{ text: SYSTEM }]
+    },
+    contents: [{
+      parts: [{ text: prompt }]
+    }],
+    generationConfig: {
+      maxOutputTokens: CFG.maxTokens,
+      temperature: 0.7,
+    }
+  };
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const e = await res.json().catch(() => ({}));
+    const msg = e.error?.message || ('API error: ' + res.status);
+    throw new Error(msg);
+  }
+  const data = await res.json();
+  const usage = data.usageMetadata;
+  if (usage) {
+    document.getElementById('tokenInfo').textContent =
+      'Input: ' + (usage.promptTokenCount || 0) + ' | Output: ' + (usage.candidatesTokenCount || 0);
+  }
+  const candidates = data.candidates;
+  if (!candidates || !candidates.length) throw new Error('Khong nhan duoc response tu Gemini.');
+  return candidates[0].content.parts.map(function(p) { return p.text || ''; }).join('\n');
+}
+
+/* ============================================================
+   MESSAGES
+   ============================================================ */
+function addMsg(type, label, content) {
+  const body = document.getElementById('outputBody');
+  document.getElementById('emptyState')?.remove();
+  const div = document.createElement('div');
+  div.className = 'msg';
+
+  if (type === 'sys') {
+    div.innerHTML = `<div class="msg-sys">${content}</div>`;
+  } else if (type === 'prompt') {
+    div.innerHTML = `<div class="msg-label lbl-prompt">&#9998; ${label}</div><div class="msg-prompt-wrap"><button class="copy-btn" onclick="copyEl(this)">Copy</button><div class="msg-prompt-text">${esc(content)}</div></div>`;
+  } else if (type === 'output') {
+    const html = markdownToHtml(content);
+    div.innerHTML = `<div class="msg-label lbl-output">&#10003; ${label}</div><div class="msg-output-wrap"><button class="copy-btn" onclick="copyEl(this)" style="position:relative;float:right;">Copy</button>${html}</div>`;
+  } else if (type === 'error') {
+    div.innerHTML = `<div class="msg-label lbl-error">&#10007; Lỗi</div><div class="msg-sys" style="border-left-color:var(--error)">${esc(content)}</div>`;
+  } else if (type === 'loading') {
+    div.innerHTML = `<div class="loading"><div class="dots"><span></span><span></span><span></span></div>${content}</div>`;
+    div.id = 'loadingMsg';
+  }
+  body.appendChild(div);
+  body.scrollTop = body.scrollHeight;
+}
+
+function rmLoading() { document.getElementById('loadingMsg')?.remove(); }
+
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br/>'); }
+
+function copyEl(btn) {
+  const p = btn.parentElement;
+  const cl = p.cloneNode(true);
+  cl.querySelectorAll('.copy-btn').forEach(b=>b.remove());
+  const txt = cl.textContent || cl.innerText;
+  navigator.clipboard.writeText(txt.trim()).then(()=>{
+    btn.textContent='Copied!'; setTimeout(()=>btn.textContent='Copy',1500);
+  });
+}
+
+function setStatus(s, t) {
+  document.getElementById('statusDot').className = `status-indicator ${s}`;
+  document.getElementById('statusText').textContent = t;
+}
+
+/* Simple markdown table to HTML */
+function markdownToHtml(md) {
+  const lines = md.split('\n');
+  let html = '';
+  let inTable = false;
+  let headerDone = false;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+
+    if (line.startsWith('|') && line.endsWith('|')) {
+      const cells = line.split('|').filter(c => c.trim() !== '');
+
+      // Check if next line is separator
+      const nextLine = lines[i+1]?.trim() || '';
+      const isSep = /^\|[\s\-:|]+\|$/.test(nextLine);
+
+      if (!inTable) {
+        html += '<table>';
+        inTable = true;
+        headerDone = false;
+      }
+
+      if (isSep && !headerDone) {
+        html += '<tr>' + cells.map(c => `<th>${c.trim()}</th>`).join('') + '</tr>';
+        headerDone = true;
+        i++; // skip separator line
+      } else if (/^[\s\-:|]+$/.test(cells.join(''))) {
+        // separator line, skip
+        continue;
+      } else {
+        html += '<tr>' + cells.map(c => `<td>${c.trim()}</td>`).join('') + '</tr>';
+      }
+    } else {
+      if (inTable) { html += '</table>'; inTable = false; headerDone = false; }
+
+      if (line.startsWith('### ')) {
+        html += `<h4 style="margin:12px 0 6px;color:var(--accent);font-size:13px;">${line.slice(4)}</h4>`;
+      } else if (line.startsWith('## ')) {
+        html += `<h3 style="margin:14px 0 8px;font-size:14px;">${line.slice(3)}</h3>`;
+      } else if (line.startsWith('# ')) {
+        html += `<h2 style="margin:16px 0 8px;font-size:16px;">${line.slice(2)}</h2>`;
+      } else if (line.startsWith('**') && line.endsWith('**')) {
+        html += `<p style="font-weight:700;margin:8px 0 4px;">${line.slice(2,-2)}</p>`;
+      } else if (line === '') {
+        html += '<br/>';
+      } else {
+        // Bold inline
+        const processed = line.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        html += `<p style="margin:2px 0;font-size:13px;line-height:1.7;">${processed}</p>`;
+      }
+    }
+  }
+  if (inTable) html += '</table>';
+  return html;
+}
+
+/* ============================================================
+   RUNNERS
+   ============================================================ */
+async function runStep(n) {
+  if (state.running) return;
+  state.running = true;
+  const d = getData();
+
+  try {
+    if (n === 1) {
+      setStatus('busy', 'Đang tạo Voice Scripts...');
+      const p = buildT1(d);
+      addMsg('prompt', `TEMPLATE 1 — ${d.voiceCount} Voice Scripts`, p);
+      addMsg('loading', '', 'Đang tạo voice scripts...');
+      const out = await callAPI(p);
+      rmLoading();
+      state.out.voice = out;
+      addMsg('output', `OUTPUT — ${d.voiceCount} Voice Scripts`, out);
+      setStatus('ok', 'Voice OK');
+    } else if (n === 2) {
+      if (!state.out.voice) { addMsg('error','','Chạy Template 1 trước.'); setStatus('err','Thiếu Voice'); state.running=false; return; }
+      setStatus('busy', 'Đang tạo Text Overlay...');
+      const p = buildT2(d);
+      addMsg('prompt', 'TEMPLATE 2 — Text Overlay', p);
+      addMsg('loading', '', 'Đang tạo text overlay...');
+      const out = await callAPI(p);
+      rmLoading();
+      state.out.overlay = out;
+      addMsg('output', 'OUTPUT — Text Overlay', out);
+      setStatus('ok', 'Overlay OK');
+    } else if (n === 3) {
+      if (!state.out.voice || !state.out.overlay) { addMsg('error','','Chạy Template 1 & 2 trước.'); setStatus('err','Thiếu input'); state.running=false; return; }
+      setStatus('busy', 'Đang tạo Mockup Ideas...');
+      const p = buildT3(d);
+      addMsg('prompt', 'TEMPLATE 3 — Mockup + Motion', p);
+      addMsg('loading', '', 'Đang tạo mockup ideas...');
+      const out = await callAPI(p);
+      rmLoading();
+      state.out.mockup = out;
+      addMsg('output', 'OUTPUT — Mockup Ideas', out);
+      setStatus('ok', 'Mockup OK');
+    }
+  } catch(e) { rmLoading(); addMsg('error','',e.message); setStatus('err','Lỗi'); }
+  state.running = false;
+}
+
+async function runFull() {
+  if (state.running) return;
+  const d = getData();
+  if (!d.product) { addMsg('error','','Nhập tên sản phẩm.'); return; }
+  addMsg('sys','','&#9654; <b>Full Pipeline</b> — Template 1 → 2 → 3');
+  await runStep(1); if (!state.out.voice) return;
+  await runStep(2); if (!state.out.overlay) return;
+  await runStep(3);
+  if (state.out.mockup) addMsg('sys','','&#10003; <b>Pipeline hoàn thành!</b>');
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+window.addEventListener('DOMContentLoaded', () => {
+  const savedTheme = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  document.getElementById('themeBtn').textContent = savedTheme === 'light' ? 'Light' : 'Dark';
+
+  const savedKey = localStorage.getItem('ak');
+  if (savedKey) { document.getElementById('apiKey').value = savedKey; updateApiStatus(); }
+
+  const zone = document.getElementById('uploadZone');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.style.borderColor = 'var(--accent)'; });
+  zone.addEventListener('dragleave', () => zone.style.borderColor = '');
+  zone.addEventListener('drop', e => {
+    e.preventDefault(); zone.style.borderColor = '';
+    document.getElementById('fileInput').files = e.dataTransfer.files;
+    handleUpload(document.getElementById('fileInput'));
+  });
+});
+</script>
+</body>
+</html>
